@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Checkout | Swad Rasoi & Mithai</title>
+  <meta name="description" content="Complete your food and sweets order with fast delivery and flexible payment options including UPI, Card, and Cash on Delivery.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+  <style>
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 32px;
+      align-items: flex-start;
+      margin-top: 24px;
+    }
+    .checkout-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .checkout-step-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-title);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .payment-option-box {
+      border: 1.5px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .payment-option-box.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    @media (max-width: 900px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-symbol">🍲</div>
+        <div class="logo-text">
+          <span class="logo-title">Swad Rasoi</span>
+          <span class="logo-tagline">& Mithai Ghar</span>
+        </div>
+      </a>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--veg-green); font-weight: 700;">
+        <span>🔒 256-Bit SSL Encrypted Checkout</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Checkout Container -->
+  <main style="padding: 40px 0 80px 0;">
+    <div class="container">
+      <div>
+        <span class="section-tag">Almost Done</span>
+        <h1 class="heading-section" style="text-align: left; margin-bottom: 8px;">Delivery & Payment</h1>
+      </div>
+
+      <div class="checkout-grid">
+        <!-- Form Details Left Column -->
+        <div class="checkout-forms">
+          
+          <!-- Step 1: Customer Contact -->
+          <div class="checkout-card">
+            <div class="checkout-step-title">
+              <span class="step-number">1</span>
+              <span>Contact Information</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" id="chk-name" class="form-control" placeholder="e.g. Ananya Sharma" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mobile Number *</label>
+                <input type="tel" id="chk-phone" class="form-control" placeholder="+91 98765 43210" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address (for invoice copy)</label>
+              <input type="email" id="chk-email" class="form-control" placeholder="name@example.com">
+            </div>
+          </div>
+
+          <!-- Step 2: Delivery Address -->
+          <div class="checkout-card">
+            <div class="checkout-step-title">
+              <span class="step-number">2</span>
+              <span>Delivery Address</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Street Address / House No. / Building *</label>
+              <input type="text" id="chk-address" class="form-control" placeholder="e.g. Flat 402, Royal Palms, Sector 62" required>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="form-group">
+                <label class="form-label">City / Region *</label>
+                <input type="text" id="chk-city" class="form-control" placeholder="e.g. Noida / New Delhi" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Pincode *</label>
+                <input type="text" id="chk-pincode" class="form-control" placeholder="e.g. 201301" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Delivery Note (Optional)</label>
+              <input type="text" id="chk-notes" class="form-control" placeholder="e.g. Leave with security guard / Ring doorbell twice">
+            </div>
+          </div>
+
+          <!-- Step 3: Payment Method -->
+          <div class="checkout-card">
+            <div class="checkout-step-title">
+              <span class="step-number">3</span>
+              <span>Select Payment Method</span>
+            </div>
+
+            <!-- UPI Option -->
+            <div class="payment-option-box active" onclick="selectPaymentMethod('UPI', this)">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 1.5rem;">📱</span>
+                <div>
+                  <strong style="font-family: var(--font-display); font-size: 0.95rem;">Instant UPI / QR Code (GPay, PhonePe, Paytm)</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Fast, seamless zero-fee UPI payment</div>
+                </div>
+              </div>
+              <input type="radio" name="payment_method" checked>
+            </div>
+
+            <!-- Card Option -->
+            <div class="payment-option-box" onclick="selectPaymentMethod('CARD', this)">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 1.5rem;">💳</span>
+                <div>
+                  <strong style="font-family: var(--font-display); font-size: 0.95rem;">Credit / Debit Card / Net Banking</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Visa, MasterCard, RuPay accepted</div>
+                </div>
+              </div>
+              <input type="radio" name="payment_method">
+            </div>
+
+            <!-- COD Option -->
+            <div class="payment-option-box" onclick="selectPaymentMethod('COD', this)">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 1.5rem;">💵</span>
+                <div>
+                  <strong style="font-family: var(--font-display); font-size: 0.95rem;">Cash on Delivery (COD)</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Pay in cash or UPI to rider at your doorstep</div>
+                </div>
+              </div>
+              <input type="radio" name="payment_method">
+            </div>
+
+            <!-- Payment Helper Dynamic Preview -->
+            <div id="payment-method-details" style="margin-top: 18px; padding: 16px; background: var(--bg-surface-subtle); border-radius: var(--radius-md);">
+              <div style="font-size: 0.85rem; color: var(--text-title); font-weight: 600;">
+                ⚡ Demo QR & UPI Instant Verification is active for seamless checkout.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Order Summary Right Column -->
+        <div class="checkout-summary-wrap">
+          <div class="checkout-card" style="position: sticky; top: 100px;">
+            <h3 style="font-family: var(--font-display); font-size: 1.25rem; color: var(--text-title); margin-bottom: 18px;">Order Summary</h3>
+            
+            <div id="checkout-items-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; max-height: 220px; overflow-y: auto;">
+              <!-- Rendered via script -->
+            </div>
+
+            <div id="checkout-bill-breakdown" style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px dashed var(--border-subtle); margin-bottom: 24px;">
+              <!-- Rendered via script -->
+            </div>
+
+            <button class="btn btn-primary btn-lg" id="btn-place-order" style="width: 100%;" onclick="placeOrder()">
+              <span>🎉</span> Place Order Now
+            </button>
+
+            <div style="margin-top: 16px; text-align: center; font-size: 0.78rem; color: var(--text-muted);">
+              By placing the order, you agree to our Terms of Service.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Success Order Confirmation Modal -->
+  <div class="modal-backdrop" id="order-success-modal">
+    <div class="modal-dialog" style="max-width: 480px; text-align: center; padding: 36px 28px;">
+      <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--veg-green-light); color: var(--veg-green); font-size: 2.2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px auto;">
+        ✓
+      </div>
+      <span class="section-tag" style="background: var(--veg-green-light); color: var(--veg-green); border-color: transparent;">Order Confirmed</span>
+      <h2 style="font-family: var(--font-serif); font-size: 1.8rem; color: var(--text-title); margin: 8px 0;">🎉 Order Placed Successfully!</h2>
+      <p style="color: var(--text-body); font-size: 0.95rem; margin-bottom: 20px;">
+        Thank you for ordering with Swad Rasoi. Your authentic delicacies are being freshly prepared in our kitchen!
+      </p>
+
+      <div style="background: var(--bg-surface-subtle); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px; text-align: left;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Order ID:</span>
+          <strong id="modal-order-id" style="font-family: var(--font-display); color: var(--primary);">#SWAD-8924</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Estimated Delivery:</span>
+          <strong style="color: var(--text-title);">⏱ 25 - 35 Mins</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Total Amount Paid:</span>
+          <strong id="modal-order-total" style="font-family: var(--font-display); color: var(--text-title);">₹0</strong>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="profile.html" class="btn btn-primary" style="width: 100%;">
+          <span>📍</span> Track Live Order in Profile
+        </a>
+        <a href="menu.html" class="btn btn-secondary" style="width: 100%;">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    let selectedPayment = 'UPI';
+
+    function selectPaymentMethod(method, el) {
+      selectedPayment = method;
+      document.querySelectorAll('.payment-option-box').forEach(box => {
+        box.classList.remove('active');
+        const radio = box.querySelector('input[type="radio"]');
+        if (radio) radio.checked = false;
+      });
+
+      el.classList.add('active');
+      const curRadio = el.querySelector('input[type="radio"]');
+      if (curRadio) curRadio.checked = true;
+
+      const details = document.getElementById('payment-method-details');
+      if (method === 'UPI') {
+        details.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="background: #FFFFFF; padding: 6px; border-radius: 8px; border: 1px solid var(--border-card);">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=upi://pay?pa=swadrasoi@bank&pn=SwadRasoi&cu=INR" alt="UPI QR Code" style="width: 80px; height: 80px;">
+            </div>
+            <div>
+              <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-title);">Scan QR Code or Enter UPI ID</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">UPI ID: <strong>swadrasoi@okhdfcbank</strong></div>
+              <div style="font-size: 0.75rem; color: var(--veg-green); font-weight: 700; margin-top: 4px;">✓ Verified Merchant</div>
+            </div>
+          </div>
+        `;
+      } else if (method === 'CARD') {
+        details.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <input type="text" class="form-control" placeholder="Card Number (Demo: 4532 •••• •••• 8892)" style="font-size:0.85rem; padding: 8px 12px;">
+            <div style="display: flex; gap: 8px;">
+              <input type="text" class="form-control" placeholder="MM/YY" style="font-size:0.85rem; padding: 8px 12px; width: 50%;">
+              <input type="password" class="form-control" placeholder="CVV" maxlength="3" style="font-size:0.85rem; padding: 8px 12px; width: 50%;">
+            </div>
+          </div>
+        `;
+      } else {
+        details.innerHTML = `
+          <div style="font-size: 0.85rem; color: var(--text-title); font-weight: 600;">
+            💵 Cash on Delivery: Please keep exact change ready for the delivery partner upon arrival.
+          </div>
+        `;
+      }
+    }
+
+    function renderCheckoutSummary() {
+      const cart = StorageEngine.getCart();
+      if (cart.length === 0) {
+        window.location.href = 'cart.html';
+        return;
+      }
+
+      const listContainer = document.getElementById('checkout-items-list');
+      const breakdownContainer = document.getElementById('checkout-bill-breakdown');
+      const totals = SwadCart.calculateTotals();
+
+      listContainer.innerHTML = cart.map(item => `
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="veg-badge"></span>
+            <span style="font-weight: 600; color: var(--text-title);">${item.quantity}x ${item.name}</span>
+          </div>
+          <span style="font-weight: 700; color: var(--text-title);">₹${item.price * item.quantity}</span>
+        </div>
+      `).join('');
+
+      breakdownContainer.innerHTML = `
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+          <span style="color: var(--text-body);">Subtotal:</span>
+          <span style="font-weight: 700; color: var(--text-title);">₹${totals.subtotal}</span>
+        </div>
+        ${totals.discount > 0 ? `
+          <div style="display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--veg-green);">
+            <span>Coupon Discount (${totals.activeCoupon ? totals.activeCoupon.code : 'PROMO'}):</span>
+            <span style="font-weight: 700;">− ₹${totals.discount}</span>
+          </div>
+        ` : ''}
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+          <span style="color: var(--text-body);">Delivery Partner Fee:</span>
+          <span>${totals.deliveryFee === 0 ? '<strong style="color:var(--veg-green)">FREE</strong>' : `₹${totals.deliveryFee}`}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+          <span style="color: var(--text-body);">Taxes & GST (5%):</span>
+          <span style="font-weight: 600;">₹${totals.tax}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-family: var(--font-display); font-weight: 800; color: var(--text-title); padding-top: 10px; border-top: 2px solid var(--border-subtle);">
+          <span>Total Payable:</span>
+          <span style="color: var(--primary);">₹${totals.grandTotal}</span>
+        </div>
+      `;
+    }
+
+    function placeOrder() {
+      const name = document.getElementById('chk-name')?.value.trim();
+      const phone = document.getElementById('chk-phone')?.value.trim();
+      const email = document.getElementById('chk-email')?.value.trim() || 'customer@restaurant.com';
+      const address = document.getElementById('chk-address')?.value.trim();
+      const city = document.getElementById('chk-city')?.value.trim();
+      const pincode = document.getElementById('chk-pincode')?.value.trim();
+
+      if (!name || !phone || !address || !city || !pincode) {
+        SwadApp.toast('Please fill all required delivery details!', 'warning');
+        return;
+      }
+
+      const cart = StorageEngine.getCart();
+      if (cart.length === 0) {
+        SwadApp.toast('Your cart is empty!', 'error');
+        return;
+      }
+
+      const totals = SwadCart.calculateTotals();
+      const randomId = 'SWAD-' + Math.floor(1000 + Math.random() * 9000);
+
+      const newOrder = {
+        orderId: randomId,
+        customer: {
+          name, phone, email, address, city, pincode
+        },
+        items: [...cart],
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        couponCode: totals.activeCoupon ? totals.activeCoupon.code : null,
+        tax: totals.tax,
+        deliveryFee: totals.deliveryFee,
+        total: totals.grandTotal,
+        paymentMethod: selectedPayment,
+        paymentStatus: selectedPayment === 'COD' ? 'Pending' : 'Paid',
+        orderStatus: 'Confirmed',
+        date: new Date().toISOString(),
+        deliverySlot: 'Standard (30 Mins)'
+      };
+
+      // Save order to LocalStorage
+      let orders = StorageEngine.getOrders();
+      orders.unshift(newOrder);
+      StorageEngine.saveOrders(orders);
+
+      // Clear cart
+      StorageEngine.saveCart([]);
+      sessionStorage.removeItem('swad_active_coupon');
+      SwadApp.updateCartCounters();
+
+      // Show confirmation modal
+      document.getElementById('modal-order-id').textContent = '#' + randomId;
+      document.getElementById('modal-order-total').textContent = '₹' + totals.grandTotal;
+      document.getElementById('order-success-modal').classList.add('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Prefill user details if available
+      const user = SwadAuth.getCurrentUser();
+      if (user) {
+        if (document.getElementById('chk-name')) document.getElementById('chk-name').value = user.name || '';
+        if (document.getElementById('chk-phone')) document.getElementById('chk-phone').value = user.phone || '';
+        if (document.getElementById('chk-email')) document.getElementById('chk-email').value = user.email || '';
+        if (document.getElementById('chk-address')) document.getElementById('chk-address').value = user.address || '';
+        if (document.getElementById('chk-city')) document.getElementById('chk-city').value = user.city || '';
+        if (document.getElementById('chk-pincode')) document.getElementById('chk-pincode').value = user.pincode || '';
+      }
+
+      renderCheckoutSummary();
+    });
+  </script>
+</body>
+</html>

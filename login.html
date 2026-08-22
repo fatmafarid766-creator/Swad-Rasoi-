@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Login | Swad Rasoi & Mithai</title>
+  <meta name="description" content="Log in to your Swad Rasoi customer account to view past orders, track deliveries, and manage your delivery addresses.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+  <style>
+    .auth-page-wrap {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .auth-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-lg);
+    }
+    .demo-creds-box {
+      background: var(--bg-surface-subtle);
+      border: 1px dashed var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 24px;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-symbol">🍲</div>
+        <div class="logo-text">
+          <span class="logo-title">Swad Rasoi</span>
+          <span class="logo-tagline">& Mithai Ghar</span>
+        </div>
+      </a>
+      <a href="index.html" class="btn btn-secondary btn-sm">← Back to Store</a>
+    </div>
+  </header>
+
+  <!-- Main Auth View -->
+  <main class="auth-page-wrap">
+    <div class="auth-card">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <span class="section-tag" style="margin-bottom: 8px;">Welcome Back</span>
+        <h1 style="font-family: var(--font-serif); font-size: 1.8rem; color: var(--text-title);">Customer Login</h1>
+        <p style="color: var(--text-muted); font-size: 0.88rem;">Enter your credentials to access your account & order history.</p>
+      </div>
+
+      <!-- Quick Demo Autofill Helpers -->
+      <div class="demo-creds-box">
+        <div style="font-weight: 700; color: var(--text-title); margin-bottom: 6px;">⚡ Quick Demo Autofill:</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="fillCustomerDemo()">👤 Customer Demo</button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="fillAdminDemo()" style="color: var(--primary);">🧑💼 Admin Portal</button>
+        </div>
+      </div>
+
+      <form onsubmit="handleFormLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" id="login-email" class="form-control" placeholder="customer@restaurant.com" required>
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <label class="form-label" style="margin-bottom: 0;">Password *</label>
+            <a href="#" onclick="SwadApp.toast('Password reset link sent to demo email!', 'info')" style="font-size: 0.78rem; color: var(--primary); font-weight: 600;">Forgot Password?</a>
+          </div>
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
+          <span>🔓</span> Log In to Account
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-body);">
+        Don't have an account yet? 
+        <a href="register.html" style="color: var(--primary); font-weight: 700;">Create Free Account</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    function fillCustomerDemo() {
+      document.getElementById('login-email').value = 'customer@restaurant.com';
+      document.getElementById('login-password').value = 'password123';
+      SwadApp.toast('Filled customer demo credentials!', 'info');
+    }
+
+    function fillAdminDemo() {
+      window.location.href = 'admin.html';
+    }
+
+    function handleFormLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value.trim();
+
+      // Check if admin login was typed
+      if (email === 'admin@restaurant.com') {
+        sessionStorage.setItem('swad_admin_logged_in', 'true');
+        SwadApp.toast('Admin access verified! Redirecting...', 'success');
+        setTimeout(() => window.location.href = 'admin.html', 700);
+        return;
+      }
+
+      SwadAuth.login(email, pass, 'profile.html');
+    }
+  </script>
+</body>
+</html>

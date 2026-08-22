@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Complete Food Menu | Swad Rasoi & Mithai</title>
+  <meta name="description" content="Browse 35+ authentic Indian sweets, crispy chaats, chinese sizzlers, curries, tandoori breads, and refreshing drinks. Filter by category, price, or rating.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  <style>
+    .menu-filter-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      margin-bottom: 36px;
+      box-shadow: var(--shadow-sm);
+    }
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .cat-pill-btn {
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface-subtle);
+      border: 1.5px solid var(--border-card);
+      color: var(--text-title);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-pill-btn:hover, .cat-pill-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px var(--primary-glow);
+      transform: translateY(-2px);
+    }
+    .filter-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-symbol">🍲</div>
+        <div class="logo-text">
+          <span class="logo-title">Swad Rasoi</span>
+          <span class="logo-tagline">& Mithai Ghar</span>
+        </div>
+      </a>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="menu.html" class="nav-link active">Full Menu</a>
+        <a href="menu.html?category=sweets" class="nav-link">🍬 Sweets</a>
+        <a href="menu.html?category=chaat" class="nav-link">🌶️ Chaat</a>
+        <a href="menu.html?category=chinese" class="nav-link">🍜 Chinese</a>
+        <a href="menu.html?category=beverages" class="nav-link">🥤 Beverages</a>
+        <a href="index.html#about" class="nav-link">About Us</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="cart.html" class="header-icon-btn" title="View Cart">
+          <span>🛒</span>
+          <span class="cart-badge-count" style="display: none;">0</span>
+        </a>
+        <a href="profile.html" class="btn btn-secondary btn-sm">
+          <span>👤</span> Account
+        </a>
+        <button class="mobile-nav-toggle" onclick="SwadApp.toggleDrawer(true)">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="SwadApp.toggleDrawer(false)"></div>
+  <aside class="mobile-drawer" id="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-logo">
+        <div class="logo-symbol" style="width:34px; height:34px; font-size:1.1rem;">🍲</div>
+        <div class="logo-text">
+          <span class="logo-title" style="font-size:1.15rem;">Swad Rasoi</span>
+        </div>
+      </div>
+      <button class="drawer-close-btn" onclick="SwadApp.toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-links">
+      <a href="index.html" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🏠 Home</a>
+      <a href="menu.html" class="drawer-link active" onclick="SwadApp.toggleDrawer(false)">📋 Explore Full Menu</a>
+      <a href="menu.html?category=sweets" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🍬 Pure Desi Ghee Sweets</a>
+      <a href="menu.html?category=chaat" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🌶️ Crispy Chaat & Snacks</a>
+      <a href="menu.html?category=chinese" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🍜 Chinese Sizzlers</a>
+      <a href="menu.html?category=main-course" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🍛 Royal Main Course</a>
+      <a href="menu.html?category=beverages" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🥤 Cool Beverages</a>
+      <a href="cart.html" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🛒 Shopping Cart</a>
+      <a href="profile.html" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">👤 My Account & Orders</a>
+      <a href="admin.html" class="drawer-link" style="color: var(--primary);" onclick="SwadApp.toggleDrawer(false)">🧑💼 Admin Dashboard</a>
+    </div>
+  </aside>
+
+  <!-- Menu Banner -->
+  <section style="padding: 40px 0 20px 0; text-align: center;">
+    <div class="container">
+      <span class="section-tag">Taste Perfection</span>
+      <h1 class="heading-section" style="margin-bottom: 8px;">Our Delicious Food Menu</h1>
+      <p class="subheading-section" style="margin-bottom: 24px;">Explore our collection of freshly made sweets, street-style chaats, wok noodles and rich royal curries.</p>
+    </div>
+  </section>
+
+  <!-- Filter & Catalog Main -->
+  <section style="padding-bottom: 80px;">
+    <div class="container">
+      
+      <!-- Interactive Filter Bar -->
+      <div class="menu-filter-bar">
+        <!-- Category Pills -->
+        <div class="category-pills" id="category-pills-wrap">
+          <button class="cat-pill-btn active" data-cat="all" onclick="filterByCategory('all')">🍽️ All Dishes (35+)</button>
+          <button class="cat-pill-btn" data-cat="sweets" onclick="filterByCategory('sweets')">🍬 Sweets & Mithai</button>
+          <button class="cat-pill-btn" data-cat="chaat" onclick="filterByCategory('chaat')">🌶️ Chaat & Snacks</button>
+          <button class="cat-pill-btn" data-cat="chinese" onclick="filterByCategory('chinese')">🍜 Chinese Food</button>
+          <button class="cat-pill-btn" data-cat="main-course" onclick="filterByCategory('main-course')">🍛 Main Course</button>
+          <button class="cat-pill-btn" data-cat="beverages" onclick="filterByCategory('beverages')">🥤 Beverages</button>
+        </div>
+
+        <!-- Secondary Controls (Search, Sort, Price slider) -->
+        <div class="filter-controls-row">
+          <!-- Text Search -->
+          <div style="flex-grow: 1; max-width: 320px;">
+            <input type="text" id="menu-search-input" placeholder="🔍 Search dish name, tag..." class="form-control" style="padding: 10px 16px; font-size: 0.9rem;" oninput="applyFilters()">
+          </div>
+
+          <!-- Sort Dropdown -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-title); white-space: nowrap;">Sort By:</label>
+            <select id="menu-sort-select" class="form-control" style="padding: 9px 14px; width: auto; font-weight: 600;" onchange="applyFilters()">
+              <option value="popular">⭐ Most Popular</option>
+              <option value="price-low">₹ Price: Low to High</option>
+              <option value="price-high">₹ Price: High to Low</option>
+              <option value="rating">★ Highest Customer Rating</option>
+            </select>
+          </div>
+
+          <!-- Price Max Slider -->
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-title); white-space: nowrap;">Max Price: <span id="price-val" style="color: var(--primary);">₹400</span></label>
+            <input type="range" id="price-slider" min="30" max="400" step="10" value="400" style="accent-color: var(--primary); cursor: pointer;" oninput="document.getElementById('price-val').textContent = '₹' + this.value; applyFilters()">
+          </div>
+
+          <!-- Reset Filter Button -->
+          <button class="btn btn-secondary btn-sm" onclick="resetAllFilters()">Reset All</button>
+        </div>
+      </div>
+
+      <!-- Result Counter -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 id="menu-results-count" style="font-family: var(--font-display); font-size: 1.1rem; color: var(--text-title);">
+          Showing 35 Items
+        </h3>
+        <span style="font-size: 0.85rem; color: var(--veg-green); font-weight: 700; display: flex; align-items: center; gap: 6px;">
+          <span class="veg-badge"></span> 100% Pure Vegetarian Kitchen
+        </span>
+      </div>
+
+      <!-- Food Grid -->
+      <div class="food-grid" id="full-menu-grid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="menu-empty-state" style="display: none; text-align: center; padding: 60px 20px; background: var(--bg-surface); border-radius: var(--radius-xl); border: 1px solid var(--border-card); margin-top: 30px;">
+        <div style="font-size: 3.5rem; margin-bottom: 14px;">🍲</div>
+        <h3 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--text-title); margin-bottom: 8px;">No matching dishes found</h3>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Try adjusting your search terms or increasing the price filter.</p>
+        <button class="btn btn-primary" onclick="resetAllFilters()">Clear All Filters</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-logo" style="margin-bottom: 14px;">
+          <div class="logo-symbol" style="background: var(--primary);">🍲</div>
+          <div class="logo-text">
+            <span class="logo-title" style="color: #FFFFFF;">Swad Rasoi</span>
+            <span class="logo-tagline" style="color: #F6AD55;">& Mithai Ghar</span>
+          </div>
+        </div>
+        <p>Premium Indian Sweets, Crunchy Street Chaat, Indo-Chinese and Royal Main Course delivered fresh and hygienic with love.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="menu.html">Full Menu</a></li>
+          <li><a href="cart.html">Shopping Cart</a></li>
+          <li><a href="profile.html">My Orders</a></li>
+          <li><a href="admin.html">Admin Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Popular Categories</h4>
+        <ul class="footer-links">
+          <li><a href="menu.html?category=sweets">Desi Ghee Sweets</a></li>
+          <li><a href="menu.html?category=chaat">Tangy Chaat & Snacks</a></li>
+          <li><a href="menu.html?category=chinese">Desi Indo-Chinese</a></li>
+          <li><a href="menu.html?category=main-course">Royal Main Course</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-newsletter">
+        <h4>Order Assistance</h4>
+        <p>Helpline: +91 98765 43210</p>
+        <p>Open daily from 8:00 AM to 11:30 PM</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <div>© 2026 Swad Rasoi & Mithai. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Sticky App Bar -->
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="menu.html" class="bottom-nav-item active">
+      <span class="bottom-nav-icon">📋</span>
+      <span>Menu</span>
+    </a>
+    <a href="cart.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">🛒</span>
+      <span>Cart</span>
+      <span class="bottom-cart-badge" style="display: none;">0</span>
+    </a>
+    <a href="profile.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">👤</span>
+      <span>Account</span>
+    </a>
+  </nav>
+
+  <!-- Scripts -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    let activeCategory = 'all';
+
+    function filterByCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const products = StorageEngine.getProducts();
+      const search = (document.getElementById('menu-search-input')?.value || '').toLowerCase().trim();
+      const sortBy = document.getElementById('menu-sort-select')?.value || 'popular';
+      const maxPrice = parseInt(document.getElementById('price-slider')?.value || 400);
+
+      let filtered = products.filter(p => {
+        const matchCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchSearch = !search || 
+          p.name.toLowerCase().includes(search) || 
+          p.description.toLowerCase().includes(search) ||
+          (p.tags && p.tags.some(t => t.toLowerCase().includes(search)));
+        const matchPrice = p.price <= maxPrice;
+        return matchCat && matchSearch && matchPrice;
+      });
+
+      // Sorting
+      if (sortBy === 'price-low') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortBy === 'price-high') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sortBy === 'rating') {
+        filtered.sort((a, b) => b.rating - a.rating);
+      } else {
+        // popular
+        filtered.sort((a, b) => (b.reviewsCount || 0) - (a.reviewsCount || 0));
+      }
+
+      const grid = document.getElementById('full-menu-grid');
+      const emptyBox = document.getElementById('menu-empty-state');
+      const countEl = document.getElementById('menu-results-count');
+
+      if (filtered.length === 0) {
+        grid.style.display = 'none';
+        emptyBox.style.display = 'block';
+        if (countEl) countEl.textContent = 'Showing 0 Items';
+      } else {
+        grid.style.display = 'grid';
+        emptyBox.style.display = 'none';
+        grid.innerHTML = filtered.map(p => SwadApp.renderFoodCardHTML(p)).join('');
+        if (countEl) countEl.textContent = `Showing ${filtered.length} Dishes`;
+      }
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'all';
+      if (document.getElementById('menu-search-input')) document.getElementById('menu-search-input').value = '';
+      if (document.getElementById('menu-sort-select')) document.getElementById('menu-sort-select').value = 'popular';
+      if (document.getElementById('price-slider')) {
+        document.getElementById('price-slider').value = 400;
+        document.getElementById('price-val').textContent = '₹400';
+      }
+      document.querySelectorAll('.cat-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat') === 'all');
+      });
+      applyFilters();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check URL search params for category or search query
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get('category');
+      const searchParam = urlParams.get('search');
+
+      if (catParam) {
+        filterByCategory(catParam);
+      } else {
+        applyFilters();
+      }
+
+      if (searchParam && document.getElementById('menu-search-input')) {
+        document.getElementById('menu-search-input').value = searchParam;
+        applyFilters();
+      }
+    });
+  </script>
+</body>
+</html>

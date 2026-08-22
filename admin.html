@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal | Swad Rasoi & Mithai</title>
+  <meta name="description" content="Manage restaurant products, track live customer orders, update delivery statuses, categories and promotional coupons.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body class="admin-body">
+
+  <!-- ================= Admin Login Screen (If Not Authenticated) ================= -->
+  <div id="admin-login-screen" style="position: fixed; inset: 0; background: #FAF6F0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border: 1px solid var(--admin-border); border-radius: 24px; padding: 44px; width: 100%; max-width: 440px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); text-align: center;">
+      <div style="width: 60px; height: 60px; border-radius: 16px; background: var(--admin-primary); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 16px auto;">
+        🍲
+      </div>
+      <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.6rem; color: var(--admin-text-main); margin-bottom: 6px;">Swad Admin Portal</h2>
+      <p style="color: var(--admin-text-sub); font-size: 0.88rem; margin-bottom: 24px;">Sign in to access store analytics, products, and live order management.</p>
+
+      <!-- Pre-fill Demo Helper -->
+      <div style="background: #FFF8E7; border: 1px dashed #F6AD55; border-radius: 12px; padding: 12px; margin-bottom: 20px; font-size: 0.82rem; text-align: left;">
+        <div style="font-weight: 700; color: #C05621; margin-bottom: 4px;">🔑 Demo Admin Credentials:</div>
+        <div>Email: <strong>admin@restaurant.com</strong></div>
+        <div>Password: <strong>admin123</strong></div>
+        <button type="button" class="btn btn-gold btn-sm" style="margin-top: 8px; width: 100%; padding: 6px;" onclick="document.getElementById('admin-email-in').value='admin@restaurant.com'; document.getElementById('admin-pass-in').value='admin123';">
+          ⚡ Autofill Admin Login
+        </button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); SwadAdmin.login(document.getElementById('admin-email-in').value, document.getElementById('admin-pass-in').value)">
+        <div class="form-group" style="text-align: left;">
+          <label class="form-label">Admin Email</label>
+          <input type="email" id="admin-email-in" class="form-control" placeholder="admin@restaurant.com" required>
+        </div>
+        <div class="form-group" style="text-align: left;">
+          <label class="form-label">Password</label>
+          <input type="password" id="admin-pass-in" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
+          <span>🔓</span> Sign In to Dashboard
+        </button>
+      </form>
+
+      <div style="margin-top: 20px;">
+        <a href="index.html" style="font-size: 0.85rem; color: var(--admin-primary); font-weight: 700;">← Back to Customer Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Admin App Shell ================= -->
+  <div id="admin-app-screen" style="display: flex; width: 100%;">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <div class="admin-sidebar-brand">
+        <div class="admin-brand-icon">🍲</div>
+        <div class="admin-brand-text">
+          <h3>Swad Rasoi</h3>
+          <span>Admin Workspace</span>
+        </div>
+      </div>
+
+      <nav class="admin-sidebar-nav">
+        <div class="admin-nav-item active" data-tab="overview" onclick="SwadAdmin.switchTab('overview')">
+          <span>📊</span> Dashboard Overview
+        </div>
+        <div class="admin-nav-item" data-tab="products" onclick="SwadAdmin.switchTab('products')">
+          <span>🍔</span> Manage Products
+        </div>
+        <div class="admin-nav-item" data-tab="orders" onclick="SwadAdmin.switchTab('orders')">
+          <span>📦</span> Orders Management
+        </div>
+        <div class="admin-nav-item" data-tab="categories" onclick="SwadAdmin.switchTab('categories')">
+          <span>🏷️</span> Categories
+        </div>
+        <div class="admin-nav-item" data-tab="coupons" onclick="SwadAdmin.switchTab('coupons')">
+          <span>🎟️</span> Offers & Coupons
+        </div>
+        <div class="admin-nav-item" data-tab="customers" onclick="SwadAdmin.switchTab('customers')">
+          <span>👥</span> Customers
+        </div>
+        <div class="admin-nav-item" data-tab="reviews" onclick="SwadAdmin.switchTab('reviews')">
+          <span>⭐</span> Customer Reviews
+        </div>
+        <div class="admin-nav-item" data-tab="settings" onclick="SwadAdmin.switchTab('settings')">
+          <span>⚙️</span> Store Settings
+        </div>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <a href="index.html" target="_blank" class="admin-nav-item" style="color: #F6AD55; margin-bottom: 4px;">
+          <span>🌐</span> View Live Store ↗
+        </a>
+        <div class="admin-nav-item" onclick="SwadAdmin.logout()" style="color: #FC8181;">
+          <span>🚪</span> Logout
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="admin-main">
+      
+      <!-- Top Bar -->
+      <header class="admin-topbar">
+        <div class="admin-page-title">
+          <h2 id="admin-tab-title">Dashboard Overview</h2>
+          <span>Store operational status: <strong style="color:var(--admin-green);">🟢 Kitchen Open & Taking Orders</strong></span>
+        </div>
+
+        <div class="admin-topbar-actions">
+          <a href="menu.html" target="_blank" class="btn btn-secondary btn-sm">
+            <span>🍽️</span> Customer Menu ↗
+          </a>
+          <div class="admin-user-pill">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Admin avatar" class="admin-user-avatar">
+            <span style="font-weight: 700; font-size: 0.85rem;">Store Manager</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Admin Container Views -->
+      <main class="admin-container">
+        
+        <!-- ================= Tab 1: Overview Pane ================= -->
+        <section class="admin-tab-pane active" id="tab-overview">
+          
+          <!-- KPI Metrics Row -->
+          <div class="admin-metrics-grid">
+            <div class="admin-stat-card">
+              <div>
+                <div class="stat-info-title">Total Revenue</div>
+                <div class="stat-info-val" id="kpi-revenue">₹0</div>
+                <div class="stat-info-trend">↑ 18.4% this week</div>
+              </div>
+              <div class="stat-icon-wrap" style="background: #E8F5E9; color: var(--admin-green);">💰</div>
+            </div>
+
+            <div class="admin-stat-card">
+              <div>
+                <div class="stat-info-title">Total Orders</div>
+                <div class="stat-info-val" id="kpi-orders">0</div>
+                <div class="stat-info-trend">↑ 12 new today</div>
+              </div>
+              <div class="stat-icon-wrap" style="background: #E3F2FD; color: #1976D2;">📦</div>
+            </div>
+
+            <div class="admin-stat-card">
+              <div>
+                <div class="stat-info-title">Active Products</div>
+                <div class="stat-info-val" id="kpi-products">35</div>
+                <div class="stat-info-trend" style="color: var(--admin-accent);">5 Categories</div>
+              </div>
+              <div class="stat-icon-wrap" style="background: #FFF8E1; color: var(--admin-accent);">🍲</div>
+            </div>
+
+            <div class="admin-stat-card">
+              <div>
+                <div class="stat-info-title">Pending / Preparing</div>
+                <div class="stat-info-val" id="kpi-pending" style="color: var(--admin-primary);">0</div>
+                <div class="stat-info-trend" style="color: var(--admin-primary);">Requires Action</div>
+              </div>
+              <div class="stat-icon-wrap" style="background: var(--primary-light); color: var(--admin-primary);">⏱</div>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="admin-charts-grid">
+            <!-- Weekly Revenue Bar Chart -->
+            <div class="admin-card-box">
+              <div class="card-box-header">
+                <h3>Weekly Sales Performance (₹)</h3>
+                <span style="font-size: 0.8rem; color: var(--admin-text-sub); font-weight: 600;">Mon - Sun Overview</span>
+              </div>
+              <div id="admin-sales-chart">
+                <!-- Rendered dynamically via SVG / CSS bars -->
+              </div>
+            </div>
+
+            <!-- Popular Categories Breakdown -->
+            <div class="admin-card-box">
+              <div class="card-box-header">
+                <h3>Top Selling Categories</h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 14px; padding-top: 10px;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;">
+                    <span>🍬 Sweets & Mithai</span>
+                    <span>42%</span>
+                  </div>
+                  <div style="height: 8px; background: var(--admin-bg); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: 42%; background: var(--admin-primary);"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;">
+                    <span>🌶️ Chaat & Snacks</span>
+                    <span>26%</span>
+                  </div>
+                  <div style="height: 8px; background: var(--admin-bg); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: 26%; background: var(--admin-accent);"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;">
+                    <span>🍛 Royal Main Course</span>
+                    <span>18%</span>
+                  </div>
+                  <div style="height: 8px; background: var(--admin-bg); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: 18%; background: var(--admin-green);"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;">
+                    <span>🍜 Chinese Food</span>
+                    <span>14%</span>
+                  </div>
+                  <div style="height: 8px; background: var(--admin-bg); border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: 14%; background: #9C27B0;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Orders Quick Table -->
+          <div class="admin-card-box">
+            <div class="card-box-header">
+              <h3>Recent Live Customer Orders</h3>
+              <button class="btn btn-secondary btn-sm" onclick="SwadAdmin.switchTab('orders')">View All Orders →</button>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-recent-orders">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ================= Tab 2: Manage Products Pane ================= -->
+        <section class="admin-tab-pane" id="tab-products">
+          <div class="admin-card-box">
+            <div class="card-box-header" style="flex-wrap: wrap; gap: 14px;">
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; flex-grow: 1;">
+                <input type="text" id="admin-product-search" placeholder="🔍 Search product catalog..." class="form-control" style="max-width: 280px; padding: 8px 14px; font-size: 0.85rem;" oninput="SwadAdmin.renderProductsTab()">
+                <select id="admin-product-cat-filter" class="form-control" style="width: auto; padding: 8px 14px; font-size: 0.85rem;" onchange="SwadAdmin.renderProductsTab()">
+                  <option value="all">All Categories</option>
+                  <option value="sweets">Sweets & Mithai</option>
+                  <option value="chaat">Chaat & Snacks</option>
+                  <option value="chinese">Chinese Food</option>
+                  <option value="main-course">Main Course</option>
+                  <option value="beverages">Beverages</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary" onclick="SwadAdmin.openAddProductModal()">
+                <span>➕</span> Add New Food Item
+              </button>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product Details</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Rating</th>
+                    <th>Featured</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-products-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Tab 3: Order Management Pane ================= -->
+        <section class="admin-tab-pane" id="tab-orders">
+          <div class="admin-card-box">
+            <div class="card-box-header" style="flex-wrap: wrap; gap: 14px;">
+              <h3>Live Orders Stream</h3>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <label style="font-size: 0.85rem; font-weight: 700;">Filter by Status:</label>
+                <select id="admin-order-status-filter" class="form-control" style="width: auto; padding: 6px 12px; font-size: 0.85rem;" onchange="SwadAdmin.renderOrdersTab()">
+                  <option value="all">All Orders</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Preparing">Preparing</option>
+                  <option value="Out for Delivery">Out for Delivery</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Items Ordered</th>
+                    <th>Total (₹)</th>
+                    <th>Payment</th>
+                    <th>Placed Time</th>
+                    <th>Change Status</th>
+                    <th>Invoice</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-orders-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Tab 4: Categories Pane ================= -->
+        <section class="admin-tab-pane" id="tab-categories">
+          <div class="admin-card-box">
+            <div class="card-box-header">
+              <h3>Food Categories Management</h3>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Icon</th>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Products Count</th>
+                    <th>Active Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-categories-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Tab 5: Coupons Pane ================= -->
+        <section class="admin-tab-pane" id="tab-coupons">
+          <div class="admin-card-box">
+            <div class="card-box-header">
+              <h3>Active Promo Coupons & Offers</h3>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Coupon Code</th>
+                    <th>Discount</th>
+                    <th>Min Order</th>
+                    <th>Description</th>
+                    <th>Expiry Date</th>
+                    <th>Enabled</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-coupons-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Tab 6: Customers Pane ================= -->
+        <section class="admin-tab-pane" id="tab-customers">
+          <div class="admin-card-box">
+            <div class="card-box-header">
+              <h3>Registered Customer Directory</h3>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Total Orders</th>
+                    <th>Total Spent</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-customers-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Tab 7: Reviews Pane ================= -->
+        <section class="admin-tab-pane" id="tab-reviews">
+          <div class="admin-card-box">
+            <div class="card-box-header">
+              <h3>Customer Reviews & Ratings</h3>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Rating</th>
+                    <th>Review Feedback</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-reviews-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Tab 8: Store Settings Pane ================= -->
+        <section class="admin-tab-pane" id="tab-settings">
+          <div class="admin-card-box" style="max-width: 650px;">
+            <div class="card-box-header">
+              <h3>Store Operational Settings</h3>
+            </div>
+            <form onsubmit="event.preventDefault(); SwadApp.toast('Restaurant settings updated successfully! ✨', 'success')">
+              <div class="form-group">
+                <label class="form-label">Restaurant Name</label>
+                <input type="text" class="form-control" value="Swad Rasoi & Mithai Ghar">
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                  <label class="form-label">Contact Helpline</label>
+                  <input type="tel" class="form-control" value="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">GST Number</label>
+                  <input type="text" class="form-control" value="07AAAAA0000A1Z5">
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                  <label class="form-label">Free Delivery Threshold (₹)</label>
+                  <input type="number" class="form-control" value="499">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Standard Delivery Charge (₹)</label>
+                  <input type="number" class="form-control" value="40">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Restaurant Address</label>
+                <input type="text" class="form-control" value="Plot 45, Heritage Plaza, Main Ring Road, Connaught Place, New Delhi">
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg">Save Configuration</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Product Modal Dialog -->
+  <div class="modal-backdrop" id="admin-product-modal">
+    <div class="modal-dialog" style="max-width: 600px; padding: 32px;">
+      <button class="modal-close-btn" onclick="SwadAdmin.closeProductModal()">✕</button>
+      <h2 id="admin-prod-modal-title" style="font-family: 'Outfit', sans-serif; font-size: 1.4rem; color: var(--admin-text-main); margin-bottom: 20px;">
+        Add New Food Item
+      </h2>
+
+      <form onsubmit="SwadAdmin.saveProductForm(event)">
+        <input type="hidden" id="admin-prod-id">
+
+        <div class="form-group">
+          <label class="form-label">Dish Name *</label>
+          <input type="text" id="admin-prod-name" class="form-control" placeholder="e.g. Royal Malai Kulfi" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="admin-prod-category" class="form-control" required>
+              <option value="sweets">🍬 Sweets & Mithai</option>
+              <option value="chaat">🌶️ Chaat & Snacks</option>
+              <option value="chinese">🍜 Chinese Food</option>
+              <option value="main-course">🍛 Main Course</option>
+              <option value="beverages">🥤 Beverages</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Selling Price (₹) *</label>
+            <input type="number" id="admin-prod-price" class="form-control" placeholder="180" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Original / MRP (₹)</label>
+            <input type="number" id="admin-prod-original-price" class="form-control" placeholder="200">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badge Tag (Optional)</label>
+            <input type="text" id="admin-prod-badge" class="form-control" placeholder="e.g. Chef Special">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Image URL</label>
+          <input type="url" id="admin-prod-image" class="form-control" placeholder="https://images.unsplash.com/...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea id="admin-prod-desc" class="form-control" style="min-height: 80px;" placeholder="Describe taste, ingredients, and portion details..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+          <span>💾</span> Save Dish to Catalog
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

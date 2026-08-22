@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard & Orders | Swad Rasoi & Mithai</title>
+  <meta name="description" content="View your past orders, track active deliveries with live kitchen status, and manage your saved addresses and favorites.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👤</text></svg>">
+  <style>
+    .profile-layout-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+      margin-top: 30px;
+      align-items: flex-start;
+    }
+    .profile-sidebar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 28px 20px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+    .profile-avatar-wrap {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 16px auto;
+      overflow: hidden;
+      border: 3px solid var(--primary);
+    }
+    .profile-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-title);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      transition: all var(--transition-fast);
+    }
+    .profile-nav-btn:hover, .profile-nav-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .profile-tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .profile-tab-content.active {
+      display: block;
+    }
+    @media (max-width: 860px) {
+      .profile-layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-symbol">🍲</div>
+        <div class="logo-text">
+          <span class="logo-title">Swad Rasoi</span>
+          <span class="logo-tagline">& Mithai Ghar</span>
+        </div>
+      </a>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="menu.html" class="nav-link">Full Menu</a>
+        <a href="cart.html" class="nav-link">Shopping Cart</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="cart.html" class="header-icon-btn" title="View Cart">
+          <span>🛒</span>
+          <span class="cart-badge-count" style="display: none;">0</span>
+        </a>
+        <button class="btn btn-secondary btn-sm" onclick="SwadAuth.logout()">
+          <span>🚪</span> Logout
+        </button>
+        <button class="mobile-nav-toggle" onclick="SwadApp.toggleDrawer(true)">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="SwadApp.toggleDrawer(false)"></div>
+  <aside class="mobile-drawer" id="mobile-drawer">
+    <div class="drawer-header">
+      <div class="brand-logo">
+        <div class="logo-symbol" style="width:34px; height:34px; font-size:1.1rem;">🍲</div>
+        <div class="logo-text">
+          <span class="logo-title" style="font-size:1.15rem;">Swad Rasoi</span>
+        </div>
+      </div>
+      <button class="drawer-close-btn" onclick="SwadApp.toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-links">
+      <a href="index.html" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🏠 Home</a>
+      <a href="menu.html" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">📋 Explore Full Menu</a>
+      <a href="cart.html" class="drawer-link" onclick="SwadApp.toggleDrawer(false)">🛒 Shopping Cart</a>
+      <a href="profile.html" class="drawer-link active" onclick="SwadApp.toggleDrawer(false)">👤 My Account & Orders</a>
+      <a href="admin.html" class="drawer-link" style="color: var(--primary);" onclick="SwadApp.toggleDrawer(false)">🧑💼 Admin Dashboard</a>
+    </div>
+  </aside>
+
+  <!-- Main Profile View -->
+  <main style="padding: 40px 0 80px 0;">
+    <div class="container">
+      <div class="profile-layout-grid">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="profile-sidebar-card">
+          <div class="profile-avatar-wrap">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" alt="Customer Avatar" id="profile-avatar-display" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <h3 id="profile-name-display" style="font-family: var(--font-display); font-size: 1.25rem; color: var(--text-title); margin-bottom: 2px;">Ananya Sharma</h3>
+          <p id="profile-email-display" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 20px;">customer@restaurant.com</p>
+
+          <nav style="display: flex; flex-direction: column;">
+            <button class="profile-nav-btn active" data-tab="orders" onclick="switchProfileTab('orders', this)">
+              <span>📦</span> My Orders & Tracking
+            </button>
+            <button class="profile-nav-btn" data-tab="favorites" onclick="switchProfileTab('favorites', this)">
+              <span>❤️</span> Favorite Dishes
+            </button>
+            <button class="profile-nav-btn" data-tab="settings" onclick="switchProfileTab('settings', this)">
+              <span>⚙️</span> Saved Address & Info
+            </button>
+            <button class="profile-nav-btn" onclick="SwadAuth.logout()" style="color: #E53E3E; margin-top: 14px;">
+              <span>🚪</span> Sign Out
+            </button>
+          </nav>
+        </aside>
+
+        <!-- Tab Panes Container -->
+        <div class="profile-tabs-wrap">
+          
+          <!-- Tab 1: Orders & Tracking -->
+          <section class="profile-tab-content active" id="tab-orders">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <div>
+                <span class="section-tag" style="margin-bottom: 4px;">Live Updates</span>
+                <h2 style="font-family: var(--font-serif); font-size: 1.6rem; color: var(--text-title); margin: 0;">My Orders & Tracking</h2>
+              </div>
+              <a href="menu.html" class="btn btn-primary btn-sm">+ Order More</a>
+            </div>
+
+            <div id="profile-orders-list">
+              <!-- Rendered via SwadAuth.renderOrdersTab() -->
+            </div>
+          </section>
+
+          <!-- Tab 2: Favorites -->
+          <section class="profile-tab-content" id="tab-favorites">
+            <div style="margin-bottom: 20px;">
+              <span class="section-tag" style="margin-bottom: 4px;">Saved Items</span>
+              <h2 style="font-family: var(--font-serif); font-size: 1.6rem; color: var(--text-title); margin: 0;">My Favorite Delicacies</h2>
+            </div>
+            
+            <div class="food-grid" id="profile-favorites-grid">
+              <!-- Rendered via SwadAuth.renderFavoritesTab() -->
+            </div>
+          </section>
+
+          <!-- Tab 3: Saved Address & Account Info -->
+          <section class="profile-tab-content" id="tab-settings">
+            <div style="margin-bottom: 20px;">
+              <span class="section-tag" style="margin-bottom: 4px;">Preferences</span>
+              <h2 style="font-family: var(--font-serif); font-size: 1.6rem; color: var(--text-title); margin: 0;">Saved Address & Profile Info</h2>
+            </div>
+
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-xl); padding: 32px; box-shadow: var(--shadow-sm);">
+              <form onsubmit="handleSaveProfile(event)">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+                  <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="input-name" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="input-email" class="form-control" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Primary Mobile Number</label>
+                  <input type="tel" id="input-phone" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Default Delivery Street Address</label>
+                  <input type="text" id="input-address" class="form-control" placeholder="Flat, Floor, Building, Street" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+                  <div class="form-group">
+                    <label class="form-label">City</label>
+                    <input type="text" id="input-city" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Pincode</label>
+                    <input type="text" id="input-pincode" class="form-control" required>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="margin-top: 10px;">
+                  <span>💾</span> Save Changes
+                </button>
+              </form>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Sticky App Bar -->
+  <nav class="mobile-bottom-nav">
+    <a href="index.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="menu.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">📋</span>
+      <span>Menu</span>
+    </a>
+    <a href="cart.html" class="bottom-nav-item">
+      <span class="bottom-nav-icon">🛒</span>
+      <span>Cart</span>
+      <span class="bottom-cart-badge" style="display: none;">0</span>
+    </a>
+    <a href="profile.html" class="bottom-nav-item active">
+      <span class="bottom-nav-icon">👤</span>
+      <span>Account</span>
+    </a>
+  </nav>
+
+  <!-- Scripts -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    function switchProfileTab(tabId, el) {
+      document.querySelectorAll('.profile-nav-btn').forEach(btn => btn.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      document.querySelectorAll('.profile-tab-content').forEach(pane => pane.classList.remove('active'));
+      const activePane = document.getElementById(`tab-${tabId}`);
+      if (activePane) activePane.classList.add('active');
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      const updated = {
+        name: document.getElementById('input-name').value.trim(),
+        email: document.getElementById('input-email').value.trim(),
+        phone: document.getElementById('input-phone').value.trim(),
+        address: document.getElementById('input-address').value.trim(),
+        city: document.getElementById('input-city').value.trim(),
+        pincode: document.getElementById('input-pincode').value.trim()
+      };
+      SwadAuth.updateProfile(updated);
+      SwadAuth.renderProfilePage();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      SwadAuth.renderProfilePage();
+    });
+  </script>
+</body>
+</html>

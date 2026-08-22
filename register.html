@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create New Account | Swad Rasoi & Mithai</title>
+  <meta name="description" content="Register for a new Swad Rasoi account to unlock special festival sweet discounts, fast 1-click checkout, and live order tracking.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+  <style>
+    .auth-page-wrap {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .auth-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo">
+        <div class="logo-symbol">🍲</div>
+        <div class="logo-text">
+          <span class="logo-title">Swad Rasoi</span>
+          <span class="logo-tagline">& Mithai Ghar</span>
+        </div>
+      </a>
+      <a href="login.html" class="btn btn-secondary btn-sm">Already have an account? Log In</a>
+    </div>
+  </header>
+
+  <!-- Main Register View -->
+  <main class="auth-page-wrap">
+    <div class="auth-card">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <span class="section-tag" style="margin-bottom: 8px;">Join the Family</span>
+        <h1 style="font-family: var(--font-serif); font-size: 1.8rem; color: var(--text-title);">Create Your Account</h1>
+        <p style="color: var(--text-muted); font-size: 0.88rem;">Enjoy exclusive member discounts & instant 1-click re-ordering.</p>
+      </div>
+
+      <form onsubmit="handleFormRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="e.g. Rohan Malhotra" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" id="reg-email" class="form-control" placeholder="rohan.m@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mobile Number *</label>
+          <input type="tel" id="reg-phone" class="form-control" placeholder="+91 98765 43210" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Create Password *</label>
+          <input type="password" id="reg-password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
+          <span>🎉</span> Register Account
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-body);">
+        Already registered? 
+        <a href="login.html" style="color: var(--primary); font-weight: 700;">Log In Here</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    function handleFormRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const pass = document.getElementById('reg-password').value.trim();
+
+      SwadAuth.register(name, email, phone, pass);
+    }
+  </script>
+</body>
+</html>
